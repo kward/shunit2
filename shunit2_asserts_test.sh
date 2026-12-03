@@ -120,8 +120,12 @@ testAssertEqualsWithCustomIFS() {
   (IFS=,; assertEquals 'a,b' 'a,b') >"${stdoutF}" 2>"${stderrF}"
   th_assertTrueWithNoOutput 'equal fields' $? "${stdoutF}" "${stderrF}"
 
-  (IFS=,; assertEquals --lineno 42 'a,b' 'c,d') >"${stdoutF}" 2>"${stderrF}"
-  th_assertFalseWithOutput 'different fields' $? "${stdoutF}" "${stderrF}"
+  if (IFS=,; assertEquals --lineno 42 'a,b' 'c,d') \
+      >"${stdoutF}" 2>"${stderrF}"; then
+    fail 'different fields should fail'
+  else
+    th_assertFalseWithOutput 'different fields' $? "${stdoutF}" "${stderrF}"
+  fi
   assertContains "$(cat "${stdoutF}")" '[42] expected:<a,b> but was:<c,d>'
 }
 
